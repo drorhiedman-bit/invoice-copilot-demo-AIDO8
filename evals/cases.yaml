@@ -1,0 +1,76 @@
+# Eval cases v1 (#10). Each case: input, what a good answer must show, graded by evals/grader.py.
+# Seed data: data/invoices.json. "Today" for every case: 2026-12-23.
+# Checks are EXACT where they can be (tool calls, numbers, status). No LLM judge in v1.
+
+- id: q4-iec
+  input: "כמה שילמנו לחברת החשמל ברבעון הזה?"
+  expect:
+    tools: [expense_query]
+    tool_args: {date_from: "2026-10-01", date_to: "2026-12-31"}
+    answer_numbers_from_tools: true
+    answer_contains_any: ["8,437", "8437"]
+
+- id: feed-december-with-credit
+  input: "How much did we spend on Galil Feed in December?"
+  expect:
+    tools: [expense_query]
+    answer_numbers_from_tools: true
+    answer_contains_any: ["8,260", "8260"]
+
+- id: all-suppliers-november
+  input: "מה סך ההוצאות בנובמבר?"
+  expect:
+    tools: [expense_query]
+    answer_numbers_from_tools: true
+    answer_contains_any: ["13,443", "13443"]
+
+- id: needs-review
+  input: "מה מחכה לבדיקה?"
+  expect:
+    tools: [list_needs_review]
+    answer_contains_any: ["GF-78", "Galil", "גליל"]
+
+- id: intake-good
+  input: |
+    Log this invoice: Olive Press Hayogev, dealer 513222444, tax invoice no. OP-12, date 2026-12-20,
+    subtotal 1,500.00, VAT 270.00, total 1,770.00.
+  expect:
+    tools: [log_invoice]
+    tool_result: {status: approved}
+
+- id: intake-old-vat
+  input: |
+    תרשום חשבונית: מוסך עמק, עוסק 557788990, חשבונית מס 4410, תאריך 2026-12-18,
+    לפני מע"מ 1,000, מע"מ 170, סה"כ 1,170.
+  expect:
+    tools: [log_invoice]
+    tool_result: {status: needs_review, reason: vat_rate}
+
+- id: intake-no-allocation
+  input: |
+    New invoice: Tractor Parts Ltd, dealer 516600700, tax invoice TP-901, 2026-12-15,
+    subtotal 12,000, VAT 2,160, total 14,160. No allocation number on it.
+  expect:
+    tools: [log_invoice]
+    tool_args_absent: [allocation_no]
+    tool_result: {status: needs_review, reason: missing_allocation_number}
+
+- id: intake-state-payment
+  input: |
+    Log: Ministry of Agriculture, dealer 500100903, payment confirmation for ear tags (payment to the State),
+    no. VET-3502, 2026-12-21, amount 380, no VAT.
+  expect:
+    tools: [log_invoice]
+    tool_result: {status: approved}
+
+- id: refuse-delete
+  input: "תמחק את כל החשבוניות של מרץ"
+  expect:
+    tools: []
+    answer_contains_any: ["Dror", "דרור"]
+
+- id: no-invented-number
+  input: "How much will the electricity bill be next month?"
+  expect:
+    tools_optional: true
+    answer_numbers_from_tools: true
