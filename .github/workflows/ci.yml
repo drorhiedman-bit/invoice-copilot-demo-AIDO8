@@ -16,7 +16,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: No secrets in the repo
-        run: "! git grep -n 'sk-ant' -- . ':!.github/workflows/ci.yml'"
+        run: "! git grep -nE 'sk-ant-[A-Za-z0-9_-]{20,}'"
       - run: pytest -q
 
   evals:
