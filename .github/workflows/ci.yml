@@ -1,0 +1,50 @@
+name: CI gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    name: Tests (model mocked)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: No secrets in the repo
+        run: "! git grep -n 'sk-ant' -- . ':!.github/workflows/ci.yml'"
+      - run: pytest -q
+
+  evals:
+    name: Evals (real model)
+    needs: tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Did the agent change?
+        id: changed
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '^(copilot/prompts/|copilot/tools.py|copilot/agent.py|evals/)'; then
+            echo "agent=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run evals (gate at 90%)
+        if: steps.changed.outputs.agent == 'true'
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::ANTHROPIC_API_KEY secret not set, evals skipped. Run locally: python -m evals.run_evals"
+            exit 0
+          fi
+          python -m evals.run_evals --min-pass 0.9
