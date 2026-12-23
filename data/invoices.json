@@ -1,0 +1,11 @@
+[
+  {"supplier": "Israel Electric Corp", "dealer_no": "520000472", "doc_no": "IEC-1001", "doc_type": "tax_invoice", "date": "2026-10-04", "subtotal": 2400, "vat": 432, "total": 2832},
+  {"supplier": "Israel Electric Corp", "dealer_no": "520000472", "doc_no": "IEC-1102", "doc_type": "tax_invoice", "date": "2026-11-04", "subtotal": 2650, "vat": 477, "total": 3127},
+  {"supplier": "Israel Electric Corp", "dealer_no": "520000472", "doc_no": "IEC-1203", "doc_type": "tax_invoice", "date": "2026-12-04", "subtotal": 2100, "vat": 378, "total": 2478},
+  {"supplier": "Israel Electric Corp", "dealer_no": "520000472", "doc_no": "IEC-0904", "doc_type": "tax_invoice", "date": "2026-09-04", "subtotal": 2300, "vat": 414, "total": 2714},
+  {"supplier": "Galil Feed Ltd", "dealer_no": "514000111", "doc_no": "GF-77", "doc_type": "tax_invoice", "date": "2026-11-20", "subtotal": 8200, "vat": 1476, "total": 9676, "allocation_no": "204518377"},
+  {"supplier": "Galil Feed Ltd", "dealer_no": "514000111", "doc_no": "GF-78", "doc_type": "tax_invoice", "date": "2026-12-02", "subtotal": 7400, "vat": 1332, "total": 8732},
+  {"supplier": "Galil Feed Ltd", "dealer_no": "514000111", "doc_no": "GF-C3", "doc_type": "credit_note", "date": "2026-12-10", "subtotal": -400, "vat": -72, "total": -472},
+  {"supplier": "Partner Communications", "dealer_no": "520044314", "doc_no": "P-5521", "doc_type": "tax_invoice", "date": "2026-12-01", "subtotal": 210, "vat": 30, "total": 240},
+  {"supplier": "Ministry of Agriculture", "dealer_no": "500100903", "doc_no": "VET-3391", "doc_type": "state_payment", "date": "2026-11-15", "subtotal": 640, "vat": 0, "total": 640}
+]
